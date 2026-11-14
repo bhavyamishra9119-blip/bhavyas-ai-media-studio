@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="favicon.png?v=20260826_V600">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bhavya's AI Media Studio — Frontier Generative AI Engine</title>
+  <meta name="description" content="Frontier 3D WebGL Generative AI Studio powered by FLUX.1, OpenAI DALL-E 3, Google Imagen 3, and Stable Diffusion 3.5.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20260827_UPSCAYL_INTEGRATED">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="manifest" href="/manifest.json">
+</head>
+<body>
+  <!-- 3D WebGL Background Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Ambient Holographic Overlay -->
+  <div class="cyber-scanlines"></div>
+  <div class="cyber-glow-orb orb-1"></div>
+  <div class="cyber-glow-orb orb-2"></div>
+
+  <!-- Header HUD -->
+  <header class="hub-header">
+    <div class="brand-group">
+      <div class="brand-badge">
+        <img src="logo-3d.png?v=20260826_V600" class="brand-3d-logo-img" alt="Logo" style="margin-right: 8px;">
+        <span class="brand-code">NODE // MEDIA-3D</span>
+      </div>
+      <h1 class="brand-title">BHAVYA'S <span class="accent-text">MEDIA STUDIO</span></h1>
+    </div>
+
+    <div class="header-telemetry">
+      <div class="telemetry-pill">
+        <span class="dim">FPS</span>
+        <span id="stat-fps" class="tele-val">60.0</span>
+      </div>
+      <div class="telemetry-pill">
+        <span class="dim">ENGINE</span>
+        <span class="tele-val text-cyan" id="header-engine-tag">FLUX.1-8K-RAYTRACE</span>
+      </div>
+      <button class="btn-hub-nav btn-api-keys" onclick="openApiKeyModal()">
+        <span>⚙️ API KEYS</span>
+      </button>
+      <a href="https://bhavyas-ai-hub.vercel.app" class="btn-hub-nav">
+        <span>MASTER HUB</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Cyber Studio Layout -->
+  <main class="studio-container">
+    <!-- LEFT: GENERATION CONTROLS -->
+    <section class="cyber-card control-panel">
+      <div class="card-glass-header">
+        <div class="header-left">
+          <span class="icon-chip">⚡</span>
+          <span class="card-label">NEURAL PROMPT SYNTHESIS</span>
+        </div>
+        <button class="btn-magic-prompt" onclick="magicExpandPrompt()" title="AI Prompt Expander (ChatGPT Style)">
+          <span class="sparkle">✨</span> AI Prompt Magic
+        </button>
+      </div>
+
+      <div class="input-block">
+        <label class="hud-label">
+          <span>CREATIVE PROMPT // NATURAL LANGUAGE</span>
+          <span class="char-counter" id="char-count">0 / 1000</span>
+        </label>
+        <textarea id="prompt-input" rows="4" placeholder="Describe your vision (e.g. Cybernetic bio-luminescent phoenix rising over a glass pyramid in Neo Tokyo, 8k octane raytracing, volumetric atmospheric lighting, cinematic lens, hyperrealistic)..."></textarea>
+      </div>
+
+      <!-- Quick Enhancement Chips -->
+      <div class="prompt-chips">
+        <button class="chip-btn" onclick="injectPromptPreset('Cyberpunk Sci-Fi neon cityscape, volumetric haze, hyperdetailed octane 3D render')">+ Cyberpunk</button>
+        <button class="chip-btn" onclick="injectPromptPreset('Hyperrealistic 8k raw portrait, 85mm lens, award-winning studio lighting')">+ Photoreal</button>
+        <button class="chip-btn" onclick="injectPromptPreset('Floating surrealist liquid crystal fractal geometry in deep space nebula')">+ Surreal 3D</button>
+        <button class="chip-btn" onclick="injectPromptPreset('Makoto Shinkai anime aesthetic, vibrant atmospheric clouds, crisp lineart')">+ Anime Masterpiece</button>
+      </div>
+
+      <div class="grid-params">
+        <div class="input-block">
+          <label class="hud-label">ASPECT RATIO & RESOLUTION</label>
+          <select id="aspect-select">
+            <option value="1:1" selected>1:1 Square (1440 × 1440 HD)</option>
+            <option value="16:9">16:9 Cinema Widescreen (1920 × 1080)</option>
+            <option value="9:16">9:16 Vertical Story (1080 × 1920)</option>
+            <option value="4:3">4:3 Studio Display (1600 × 1200)</option>
+            <option value="21:9">21:9 UltraWide Horizon (2560 × 1080)</option>
+          </select>
+        </div>
+
+        <div class="input-block">
+          <label class="hud-label">ART STYLE ENGINE</label>
+          <select id="style-select">
+            <option value="photorealistic" selected>📸 Photorealistic 8K Masterwork</option>
+            <option value="cyberpunk">🌃 Cyberpunk Sci-Fi Neon</option>
+            <option value="3d-render">💎 3D Octane Raytraced Asset</option>
+            <option value="anime">🌸 High-Anime Concept Art</option>
+            <option value="cinematic">🎬 Hollywood Cinematic Film</option>
+            <option value="vector-logo">🎯 Minimal Vector Logo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-block">
+        <label class="hud-label">NEURAL BACKEND ENGINE</label>
+        <select id="engine-select">
+          <option value="flux-realism" selected>🌟 Flux Realism 8K (Extreme Photorealism & Micro-Textures)</option>
+          <option value="flux">⚡ Flux 1.1 Pro (Crystal-Sharp High Definition)</option>
+          <option value="dalle3">🤖 OpenAI DALL-E 3 (Frontier Prompt Adherence & Realism)</option>
+          <option value="imagen3">🔮 Google Imagen 3 (Next-Gen Visual Intelligence)</option>
+          <option value="flux-anime">🌸 Flux Anime Masterpiece (Crisp 8K Illustration)</option>
+          <option value="flux-3d">💎 Flux 3D Octane (Hyperdetailed Raytraced 8K)</option>
+          <option value="sdxl">🌌 Stable Diffusion 3.5 Large</option>
+        </select>
+      </div>
+
+      <div class="input-block" id="neg-prompt-block">
+        <label class="hud-label">
+          <span>NEGATIVE PROMPT (WHAT TO AVOID)</span>
+          <span class="dim">OPTIONAL</span>
+        </label>
+        <input type="text" id="neg-prompt-input" class="hud-text-input" placeholder="e.g. blurry, low quality, distorted, extra limbs, bad anatomy, out of focus..." value="blurry, low quality, distorted, extra limbs, bad anatomy, out of focus, pixelated">
+      </div>
+
+      <button id="btn-generate" class="cyber-btn-primary" onclick="generateImage()">
+        <span class="btn-shine"></span>
+        <span class="btn-text">⚡ SYNTHESIZE 8K AI ARTWORK</span>
+      </button>
+
+      <!-- Prompt History -->
+      <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,0.07);padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:10.5px;color:#8899b5;letter-spacing:1px;text-transform:uppercase;">🕐 Prompt History</span>
+          <button onclick="clearPromptHistory()" style="font-size:10px;color:#ef4444;background:none;border:none;cursor:pointer;">Clear</button>
+        </div>
+        <div id="prompt-history-list" style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div class="footer-telemetry">
+        <span>SECURITY ENCLAVE // ENCRYPTED</span>
+        <span>BUFFER: <strong class="text-cyan">2.5M TOKENS</strong></span>
+      </div>
+    </section>
+
+    <!-- RIGHT: 3D VIEWPORT & RENDERING CANVAS -->
+    <section class="cyber-card viewport-panel">
+      <div class="card-glass-header">
+        <div class="header-left">
+          <span class="icon-chip">🔮</span>
+          <span class="card-label">3D HOLOGRAPHIC CANVAS PREVIEW</span>
+        </div>
+        <div class="hud-meta-tags">
+          <span class="meta-tag" id="status-render-state">STANDBY</span>
+          <span class="meta-tag">3D WEBGL ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="canvas-viewport" id="canvas-container">
+        <!-- Loader HUD -->
+        <div id="loader-spinner" class="hologram-loader hidden">
+          <div class="cyber-spinner-ring"></div>
+          <div class="cyber-spinner-core"></div>
+          <p class="loader-status-text" id="spinner-text">INITIALIZING FLUX NEURAL LATENT MATRIX...</p>
+          <div class="loader-progress-bar"><div class="progress-fill"></div></div>
+        </div>
+
+        <!-- Rendered Image -->
+        <img id="result-img" class="rendered-image hidden" src="" alt="AI Generated Asset" />
+
+        <!-- Standby Hologram Placeholder -->
+        <div id="placeholder-box" class="hologram-standby">
+          <div class="standby-wireframe">
+            <div class="cube-wireframe">
+              <div class="cube-face front"></div>
+              <div class="cube-face back"></div>
+              <div class="cube-face right"></div>
+              <div class="cube-face left"></div>
+              <div class="cube-face top"></div>
+              <div class="cube-face bottom"></div>
+            </div>
+          </div>
+          <h3>AWAITING NEURAL SYNTHESIS</h3>
+          <p>Compose your prompt or click <strong>✨ AI Prompt Magic</strong> to synthesize 8K masterworks.</p>
+        </div>
+      </div>
+
+      <!-- Action Floating HUD -->
+      <div id="action-bar" class="action-hud hidden">
+        <button class="btn-hud-action btn-hud-upscale" onclick="openUpscaleModal()" title="AI Super-Resolution 8K Upscaler (Upscayl Engine)">
+          <span class="sparkle">⚡</span> AI 8K UPSCALER
+        </button>
+        <button class="btn-hud-action" onclick="downloadImage()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          DOWNLOAD 8K
+        </button>
+        <button class="btn-hud-action" onclick="copyImageUrl()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          COPY LINK
+        </button>
+        <button class="btn-hud-action btn-hud-cut" onclick="openCropCutModal()" title="Crop & Cutout Image">
+          ✂️ CROP / CUT
+        </button>
+        
+        <button class="btn-hud-action" id="btnTeleportToVision" title="Analyze this synthesized image in Bhavya's AI Vision Lab">
+          👁️ VISION LAB
+        </button>
+        <button class="btn-hud-action" id="btnTeleportToAssistantStory" title="Generate backstory for this artwork in Bhavya's AI Assistant">
+          🤖 BACKSTORY
+        </button>
+        <button class="btn-hud-action btn-hud-reset" onclick="resetCanvasImage()" title="Remove image and reset canvas">
+          ✕ RESET
+        </button>
+      </div>
+
+      <!-- Recent Generation History Gallery -->
+      <div class="history-gallery-section" id="history-section">
+        <div class="history-header">
+          <span>🖼️ RECENT SYNTHESIS VAULT</span>
+          <button class="btn-clear-history" onclick="clearMediaHistory()">Clear Vault</button>
+        </div>
+        <div class="history-thumbnails-row" id="history-tray">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Keys Modal -->
+  <div id="api-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeApiKeyModal()">
+    <div class="crop-modal-card api-modal-card">
+      <div class="crop-modal-header">
+        <h3>⚙️ Custom AI Provider API Keys</h3>
+        <button class="crop-close-btn" onclick="closeApiKeyModal()">✕</button>
+      </div>
+      <div class="crop-modal-body">
+        <p class="api-modal-desc">Configure your private API keys to unlock <strong>OpenAI DALL-E 3</strong> and <strong>Google Imagen 3</strong> directly inside the studio. Keys are securely stored locally on your device.</p>
+        
+        <div class="api-field">
+          <label>🟢 OpenAI API Key (For DALL-E 3 & GPT-4o Magic):</label>
+          <input type="password" id="key-openai" class="hud-text-input" placeholder="sk-proj-...">
+        </div>
+
+        <div class="api-field">
+          <label>🔵 Google Gemini API Key (For Imagen 3 & Gemini Magic):</label>
+          <input type="password" id="key-gemini" class="hud-text-input" placeholder="AIzaSy...">
+        </div>
+      </div>
+      <div class="crop-modal-footer">
+        <button class="btn-hud-action" onclick="closeApiKeyModal()">Cancel</button>
+        <button class="btn-hud-action btn-hud-primary" onclick="saveApiKeys()">💾 Save & Connect Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crop & Cutout Modal -->
+  <div id="crop-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCropModal()">
+    <div class="crop-modal-card">
+      <div class="crop-modal-header">
+        <h3>✂️ Image Crop & Cutout Studio</h3>
+        <button class="crop-close-btn" onclick="closeCropModal()">✕</button>
+      </div>
+      <div class="crop-modal-body">
+        <div class="crop-preview-wrap">
+          <canvas id="crop-canvas"></canvas>
+        </div>
+        <div class="crop-controls">
+          <label>Select Cut / Aspect Ratio:</label>
+          <div class="crop-ratio-btns">
+            <button class="crop-ratio-btn active" onclick="setCropRatio(1, 1)">1:1 Square</button>
+            <button class="crop-ratio-btn" onclick="setCropRatio(16, 9)">16:9 Cinema</button>
+            <button class="crop-ratio-btn" onclick="setCropRatio(9, 16)">9:16 Story</button>
+            <button class="crop-ratio-btn" onclick="setCropRatio(4, 3)">4:3 Display</button>
+          </div>
+          <p class="crop-hint">💡 Select your desired crop cut aspect ratio and click Apply.</p>
+        </div>
+      </div>
+      <div class="crop-modal-footer">
+        <button class="btn-hud-action" onclick="closeCropModal()">Cancel</button>
+        <button class="btn-hud-action btn-hud-primary" onclick="applyCropCut()">✂️ Apply Cut & Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=20260827_UPSCAYL_INTEGRATED"></script>
+  <script src="/omni-palette.js?v=20260826_V600"></script>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       8K AI NEURAL UPSCALER MODAL (UPSCAYL IN-BROWSER ENGINE)
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="upscale-modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card upscale-modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="sparkle">⚡</span>
+          <h3>AI 8K NEURAL SUPER-RESOLUTION UPSCALER</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeUpscaleModal()">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Powered by Hardware-Accelerated Neural Kernel Synthesis. Physically multiplies pixels and computes micro-textures up to true uncompressed <strong>8K UHD (7680 × 4320)</strong>.
+      </p>
+
+      <div class="upscale-controls-grid">
+        <div class="input-block">
+          <label class="hud-label">TARGET RESOLUTION MULTIPLIER</label>
+          <div class="upscale-tier-selector">
+            <button class="tier-btn" data-scale="2" onclick="selectUpscaleTier(2)">
+              <span class="tier-name">4K UHD (2x)</span>
+              <span class="tier-res">3840 × 2160 px</span>
+            </button>
+            <button class="tier-btn active" data-scale="4" onclick="selectUpscaleTier(4)">
+              <span class="tier-name">8K ULTRA HD (4x)</span>
+              <span class="tier-res">7680 × 4320 px</span>
+            </button>
+            <button class="tier-btn" data-scale="8" onclick="selectUpscaleTier(8)">
+              <span class="tier-name">16K CINEMA (8x)</span>
+              <span class="tier-res">15360 × 8640 px</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="input-block">
+          <label class="hud-label">AI ENHANCEMENT ALGORITHM (UPSCAYL MODEL)</label>
+          <select id="upscale-algo-select" class="hud-select">
+            <option value="remacri" selected>🌟 Remacri Ultra-Photorealism (Micro Skin Pores & Reflections)</option>
+            <option value="high-fidelity">💎 High-Fidelity HDR (Dynamic Range & Edge Preservation)</option>
+            <option value="digital-art">🌸 Digital Art / Anime (Crisp Vector Lineart & Zero Artifacts)</option>
+            <option value="unsharp-cinema">🎬 70mm Cinematic Master (Volumetric Light & Grain Polish)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Preview Canvas Area -->
+      <div class="upscale-preview-container">
+        <canvas id="upscale-offscreen-canvas" class="hidden"></canvas>
+        <div class="upscale-status-hud" id="upscale-status-box">
+          <div class="upscale-stat-row">
+            <span>INPUT RESOLUTION: <strong id="upscale-in-res" class="text-cyan">1280 × 720</strong></span>
+            <span>TARGET OUTPUT: <strong id="upscale-out-res" class="text-emerald">7680 × 4320 (33.2 MP)</strong></span>
+          </div>
+          <div id="upscale-progress-wrap" class="upscale-progress-wrap hidden">
+            <div class="upscale-progress-bar" id="upscale-progress-fill"></div>
+            <p id="upscale-progress-text">SYNTHESIZING 8K LATENT SUPER-RESOLUTION MATRICES...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions-row">
+        <button class="cyber-btn-secondary" onclick="closeUpscaleModal()">CANCEL</button>
+        <button id="btn-run-upscale" class="cyber-btn-primary" onclick="execute8KNeuralUpscale()">
+          <span class="btn-shine"></span>
+          <span class="btn-text">🚀 EXECUTE 8K NEURAL UPSCALE & DOWNLOAD</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./universal-ecosystem-hud.js"></script>
+</body>
+</html>
